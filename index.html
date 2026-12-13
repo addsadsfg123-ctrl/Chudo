@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eee5">
+  <title>С момента нашей встречи</title>
+  <style>
+    :root {
+      --paper: #f5eee5;
+      --ink: #59463d;
+      --muted: #9a8173;
+      --accent: #b87961;
+      --line: rgba(130, 94, 75, .22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 28px 18px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.62), transparent 62%),
+        var(--paper);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      text-align: center;
+    }
+
+    main {
+      width: min(100%, 560px);
+      padding: 48px 24px 42px;
+      animation: arrive 1.2s ease both;
+    }
+
+    .ornament {
+      color: var(--accent);
+      font-size: 22px;
+      letter-spacing: .35em;
+      margin-bottom: 30px;
+      opacity: .8;
+    }
+
+    h1 {
+      margin: 0 auto 34px;
+      max-width: 440px;
+      font-size: clamp(23px, 6vw, 34px);
+      line-height: 1.45;
+      font-weight: 400;
+      letter-spacing: .01em;
+    }
+
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(7px, 2.5vw, 18px);
+      margin: 0 auto;
+      max-width: 490px;
+    }
+
+    .unit {
+      min-width: 0;
+      padding: 17px 5px 13px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .number {
+      display: block;
+      font-size: clamp(31px, 8.5vw, 52px);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .label {
+      display: block;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: clamp(12px, 3vw, 15px);
+    }
+
+    .message {
+      min-height: 76px;
+      margin: 34px auto 0;
+      max-width: 430px;
+      color: var(--accent);
+      font-size: clamp(20px, 5vw, 27px);
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(9px);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .message.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .small-heart {
+      display: block;
+      margin-top: 22px;
+      color: var(--accent);
+      font-size: 17px;
+      opacity: .75;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 360px) {
+      main { padding-inline: 8px; }
+      .unit { padding-inline: 2px; }
+      .label { font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="ornament" aria-hidden="true">✦ &nbsp; ♡ &nbsp; ✦</div>
+
+    <h1>Прошло с момента нашей встречи</h1>
+
+    <section class="timer" aria-label="Время с момента встречи">
+      <div class="unit">
+        <span class="number" id="days">0</span>
+        <span class="label">дней</span>
+      </div>
+      <div class="unit">
+        <span class="number" id="hours">00</span>
+        <span class="label">часов</span>
+      </div>
+      <div class="unit">
+        <span class="number" id="minutes">00</span>
+        <span class="label">минут</span>
+      </div>
+      <div class="unit">
+        <span class="number" id="seconds">00</span>
+        <span class="label">секунд</span>
+      </div>
+    </section>
+
+    <p class="message" id="message">С тобой я поверил в чудеса, милая!</p>
+    <span class="small-heart" aria-hidden="true">♡</span>
+  </main>
+
+  <script>
+    // 8 декабря 2026 года, 18:00, московское время (UTC+3).
+    const meetingDate = new Date("2026-12-08T18:00:00+03:00");
+
+    const elements = {
+      days: document.getElementById("days"),
+      hours: document.getElementById("hours"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds")
+    };
+
+    function updateCounter() {
+      const now = new Date();
+      const difference = Math.max(0, now - meetingDate);
+
+      const totalSeconds = Math.floor(difference / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      elements.days.textContent = days;
+      elements.hours.textContent = String(hours).padStart(2, "0");
+      elements.minutes.textContent = String(minutes).padStart(2, "0");
+      elements.seconds.textContent = String(seconds).padStart(2, "0");
+    }
+
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    // Фраза появляется через 10 секунд после открытия страницы.
+    window.setTimeout(() => {
+      document.getElementById("message").classList.add("visible");
+    }, 10000);
+  </script>
+</body>
+</html>
